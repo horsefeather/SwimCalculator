@@ -144,7 +144,7 @@ def get_inputfloat(inputquestion: str, istimeval = False, forboth = False):
                 
                 if type(newInput[0]) is float and type(newInput[1]) is float and type(newInput[2]) is float:
                     return newInput
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 if forboth == True:
                     return newInput, goodnow
                 newInput = inputo(inputquestion).upper()
@@ -165,7 +165,7 @@ def get_inputfloat(inputquestion: str, istimeval = False, forboth = False):
                 newInput = float(inputo(inputquestion).upper())
                 if type(newInput) is float:
                     return newInput
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 if forboth == True:
                     return newInput, goodnow
                 newInput = inputo(inputquestion).upper()
@@ -384,12 +384,12 @@ def get_the_set(setlist = ""):
         
         try:
             list(setlist)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             pass
         try:
             if len(setlist) == 4:
                 reps, dist, timeperswimrep, restperep = setlist
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             pass
     else:
         #MAXDIST

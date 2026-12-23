@@ -1,6 +1,25 @@
 import json
 from swim import inputo
 
+
+
+def stand_shell(commands: dict):
+    while True:
+        inp = input("> ")
+
+        filtered_input = inp.strip().lower()
+        
+        if filtered_input == "exit":
+            break
+        elif not filtered_input:
+            pass
+        elif filtered_input in commands:
+            commands[filtered_input].__call__()
+        else:
+            print("Invalid command!")
+
+
+
 dvalues = {
     'pldistmetric': "SCY", #pldistmetric,
     'sex': "MALE", #sex,
@@ -28,12 +47,6 @@ with open("dteam.json", 'x') as f:
 
 with open("dswimmers.json", 'x') as f:
     json.dump(dvalues, f, indent=4, sort_keys=True)
-
-
-
-
-
-
 
 def filter_input(inputquestion: str, possmatches: list = None):
     if not possmatches:
@@ -64,7 +77,7 @@ def filter_input(inputquestion: str, possmatches: list = None):
             try:
                 theinput = float(theinput)
                 goodyet = True
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 pass
     return theinput
 
@@ -85,26 +98,26 @@ def see_teams():
 
     def make_swimmer():
         swimmername = inputo("Name")
-        pldistmetric = inputo("Pool distance metric", ["LCM", "SCY", "SCM"]).upper()
-        sex = inputo("Sex", ["MALE", "FEMALE"]).upper()
-        vo2maxperkgperminute = inputo("VO2 max")
-        bodyweightkg = inputo("Weight")
-        kgorlbs = inputo("kg, or Lbs", ["KILOGRAMS", "KG", "POUNDS", "LBS", "KILOS"])
-        if kgorlbs == "POUNDS" or "LBS":
+        pldistmetric = filter_input("Pool distance metric", ["lcm", "scy", "scm"]).upper()
+        sex = filter_input("Sex", ["male", "female"]).upper()
+        vo2maxperkgperminute = filter_input("VO2 max")
+        bodyweightkg = filter_input("Weight")
+        kgorlbs = filter_input("kg, or lbs", ["kilograms", "kg", "pounds", "lbs", "kilos"])
+        if kgorlbs == "pounds" or "lbs":
             bodyweightkg = float(bodyweightkg)*0.45359237
-        if pldistmetric == "SCY":
+        if pldistmetric == "scy":
             dists = [500, 1000]
-        if pldistmetric == "LCM" or pldistmetric == "SCM":
+        if pldistmetric == "lcm" or pldistmetric == "scm":
             dists = [400, 800]
-        fiftytime = inputo("50 time: ")
-        onehundredtime = inputo("100 time: ")
-        twohundredtime = inputo("200 time: ")
-        fivehundredtime = inputo("500 time: ")
+        fiftytime = filter_input("50 time: ")
+        onehundredtime = filter_input("100 time: ")
+        twohundredtime = filter_input("200 time: ")
+        fivehundredtime = filter_input("500 time: ")
 
-        onethousandtime = inputo("1000 time: ")
-        fifteenhundredtime = inputo("1500 time: ")
-        twothousandtime = inputo("2000 time: ")
-        fivethousandtime = inputo("5000 time: ")
+        onethousandtime = filter_input("1000 time: ")
+        fifteenhundredtime = filter_input("1500 time: ")
+        twothousandtime = filter_input("2000 time: ")
+        fivethousandtime = filter_input("5000 time: ")
 
         threshold2 = fiftytime/(fivehundredtime/10)
         threshold1 = fiftytime/(onethousandtime/20)
@@ -132,7 +145,22 @@ def see_teams():
         for i in wantswimmer:
             print(i)
         def edit_swimmersvals():
-            VCOMMANDS = {
+            def edit_name():
+                pass
+            def edit_pldistmetric():
+                pass
+            def edit_sex():
+                pass
+            def edit_vo2max():
+                pass
+            def edit_weight():
+                pass
+            def edit_times():
+                pass
+
+
+
+            SCOMMANDS = {
                     "edit_name": edit_name,
                     "edit_metric": edit_pldistmetric,
                     "edit_sex": edit_sex,
@@ -157,24 +185,11 @@ def see_teams():
 
     TCOMMANDS = {
         "see_sw": see_swimmersvals,
-        "edit_sw": edit_swimmersvals,
         "make_sw": make_swimmer,
         "make_t": make_teams
         
     }
-    while True:
-        inp = input("> ")
 
-        filtered_input = inp.strip().lower()
-        
-        if filtered_input == "exit":
-            break
-        elif not filtered_input:
-            pass
-        elif filtered_input in TCOMMANDS:
-            TCOMMANDS[filtered_input].__call__()
-        else:
-            print("Invalid command!")
 
 
 def see_sets():
