@@ -125,10 +125,21 @@ def see_teams():
         wantteam += s
     with open(f"{wantteam}.json", 'w') as f:
         json.dump(wantteam, f, indent=4, sort_keys=True)
-    def see_swimmers():
+    def see_swimmersvals():
         for key in wantteam:
             print(key)
-        inputo(">")
+        wantswimmer = inputo(">", [wantteam])
+        for i in wantswimmer:
+            print(i)
+        def edit_swimmersvals():
+            VCOMMANDS = {
+                    "edit_name": edit_name,
+                    "edit_metric": edit_pldistmetric,
+                    "edit_sex": edit_sex,
+                    "edit_vo2max": edit_vo2max,
+                    "edit_weight": edit_weight,
+                    "edit_times": edit_times,
+                }
     def make_teams():
         team = inputo("Enter team name: ")
 
@@ -145,7 +156,8 @@ def see_teams():
 
 
     TCOMMANDS = {
-        "see_sw": see_swimmers,
+        "see_sw": see_swimmersvals,
+        "edit_sw": edit_swimmersvals,
         "make_sw": make_swimmer,
         "make_t": make_teams
         
@@ -174,6 +186,12 @@ def exitbranch():
 def try_set(team, swimmer, set):
     pass
 
+def edit_teams(team, swimmer, set):
+    pass
+
+def edit_sets(team, swimmer, set):
+    pass
+
 def run_example():
     pass
 
@@ -182,9 +200,11 @@ MCOMMANDS = {
     "save": prg_save,
     "help": prg_help,
     "see_t": see_teams,
+    "edit_t": edit_teams,
     "see_s": see_sets,
     "exit": exitbranch,
     "try_s": try_set,
+    "edit_s": edit_sets,
     "example": run_example
 }
 
