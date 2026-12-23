@@ -111,23 +111,24 @@ def see_teams():
 
         timeinseconds1 = [fiftytime, onehundredtime, twohundredtime, fivehundredtime]
         timeinseconds2 = [onethousandtime, fifteenhundredtime, twothousandtime, fivethousandtime]
-
-        swimmername = {
-            'pldistmetric': pldistmetric,
-            'sex': sex,
-            'vo2maxperkgperminute': vo2maxperkgperminute,
-            'bodyweightkg': bodyweightkg,
-            'timeinseconds1': timeinseconds1,
-            'timeinseconds2': timeinseconds2,
-            'threshold1': threshold1,
-            'threshold2': threshold2
-        }
-
-        wantteam += swimmername
-    with open("swimmers.json", 'w') as f:
-        json.dump(, f, indent=4, sort_keys=True)
+        
+        s = {swimmername: {
+                    pldistmetric: pldistmetric,
+                    sex: sex,
+                    vo2maxperkgperminute: vo2maxperkgperminute,
+                    bodyweightkg: bodyweightkg,
+                    timeinseconds1: timeinseconds1,
+                    timeinseconds2: timeinseconds2,
+                    threshold1: threshold1,
+                    threshold2: threshold2
+                }}
+        wantteam += s
+    with open(f"{wantteam}.json", 'w') as f:
+        json.dump(wantteam, f, indent=4, sort_keys=True)
     def see_swimmers():
-        print(wantteam)
+        for key in wantteam:
+            print(key)
+        inputo(">")
     def make_teams():
         team = inputo("Enter team name: ")
 
@@ -137,13 +138,9 @@ def see_teams():
         with open("teams.json", 'w', encoding="utf-8") as f:
             json.dump(teams, f, indent=4, sort_keys=True)
 
-        with open("teams.json", 'x') as f:
-            json.dump(teams, f, indent=4, sort_keys=True)
+        team += "swimmers"
 
-        with open("dteam.json", 'x') as f:
-            json.dump(dswimmers, f, indent=4, sort_keys=True)
-
-        with open("dswimmers.json", 'x') as f:
+        with open(f"{team}.json", 'x') as f:
             json.dump(dvalues, f, indent=4, sort_keys=True)
 
 
