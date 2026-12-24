@@ -3,20 +3,7 @@ from swim import inputo
 
 
 
-def stand_shell(commands: dict):
-    while True:
-        inp = input("> ")
 
-        filtered_input = inp.strip().lower()
-        
-        if filtered_input == "exit":
-            break
-        elif not filtered_input:
-            pass
-        elif filtered_input in commands:
-            commands[filtered_input].__call__()
-        else:
-            print("Invalid command!")
 
 
 
@@ -47,6 +34,20 @@ with open("dteam.json", 'x') as f:
 
 with open("dswimmers.json", 'x') as f:
     json.dump(dvalues, f, indent=4, sort_keys=True)
+
+def lil_inp_loop(inp: any, mcommands: dict, tcommands: dict):
+    if inp == "exit":
+            return
+    elif not inp:
+        pass
+    elif inp in mcommands:
+        mcommands[inp.__call__()]
+        return False
+    elif inp in tcommands:
+        tcommands[inp.__call__()]
+        return False
+    else:
+        print("Invalid command!")
 
 def filter_input(inputquestion: str, possmatches: list = None):
     if not possmatches:
@@ -90,84 +91,182 @@ def prg_help():
 def command_list():
     pass
 
+
+# Branching look like:
+# teams = {team1: {swimmer1
+#                 swimmer2
+#                 swimmer3
+#                 }
+#         team2: {swimmer1
+#                 swimmer2
+#                 swimmer3
+#                 }
+#
+#           }
+# team1 = {
+#           swimmer1: {
+#                       'pldistmetric': "SCY", #pldistmetric,
+                        #    'sex': "MALE", #sex,
+                        #   'vo2maxperkgperminute': 59, #vo2maxperkgperminute,
+                        #  'bodyweightkg': 52, #bodyweightkg,
+                        # 'timeinseconds1': [32, 66, 140, 340], #timeinseconds1,
+                            #'timeinseconds2': [740, 1117, 1528, 3858], #timeinseconds2,
+                            #'threshold1': 0.864, #threshold1,
+                            #'threshold2': 0.9215 #threshold2
+                      #}
+#       }
+#
+#
+
+
 def see_teams():
     for key in teams:
         print(key)
-    wantteam = inputo(">")
+
+    wantteam = inputo("> ")
+
+    if wantteam == "exit":
+        return
+    elif not wantteam:
+        pass
+    elif wantteam in MCOMMANDS:
+        MCOMMANDS[wantteam].__call__()
+    else:
+        print("Invalid command!")
+
     swimmers = teams[wantteam]
-
-    def make_swimmer():
-        swimmername = inputo("Name")
-        pldistmetric = filter_input("Pool distance metric", ["lcm", "scy", "scm"]).upper()
-        sex = filter_input("Sex", ["male", "female"]).upper()
-        vo2maxperkgperminute = filter_input("VO2 max")
-        bodyweightkg = filter_input("Weight")
-        kgorlbs = filter_input("kg, or lbs", ["kilograms", "kg", "pounds", "lbs", "kilos"])
-        if kgorlbs == "pounds" or "lbs":
-            bodyweightkg = float(bodyweightkg)*0.45359237
-        if pldistmetric == "scy":
-            dists = [500, 1000]
-        if pldistmetric == "lcm" or pldistmetric == "scm":
-            dists = [400, 800]
-        fiftytime = filter_input("50 time: ")
-        onehundredtime = filter_input("100 time: ")
-        twohundredtime = filter_input("200 time: ")
-        fivehundredtime = filter_input("500 time: ")
-
-        onethousandtime = filter_input("1000 time: ")
-        fifteenhundredtime = filter_input("1500 time: ")
-        twothousandtime = filter_input("2000 time: ")
-        fivethousandtime = filter_input("5000 time: ")
-
-        threshold2 = fiftytime/(fivehundredtime/10)
-        threshold1 = fiftytime/(onethousandtime/20)
-
-        timeinseconds1 = [fiftytime, onehundredtime, twohundredtime, fivehundredtime]
-        timeinseconds2 = [onethousandtime, fifteenhundredtime, twothousandtime, fivethousandtime]
-        
-        s = {swimmername: {
-                    pldistmetric: pldistmetric,
-                    sex: sex,
-                    vo2maxperkgperminute: vo2maxperkgperminute,
-                    bodyweightkg: bodyweightkg,
-                    timeinseconds1: timeinseconds1,
-                    timeinseconds2: timeinseconds2,
-                    threshold1: threshold1,
-                    threshold2: threshold2
-                }}
-        wantteam += s
-    with open(f"{wantteam}.json", 'w') as f:
-        json.dump(wantteam, f, indent=4, sort_keys=True)
+    
     def see_swimmersvals():
         for key in wantteam:
             print(key)
-        wantswimmer = inputo(">", [wantteam])
+
+        wantswimmer = inputo("> ", [wantteam])
+
+        if not lil_inp_loop(, MCOMMANDS, TCOMMANDS):
+            return
+
         for i in wantswimmer:
             print(i)
-        def edit_swimmersvals():
-            def edit_name():
-                pass
-            def edit_pldistmetric():
-                pass
-            def edit_sex():
-                pass
-            def edit_vo2max():
-                pass
-            def edit_weight():
-                pass
-            def edit_times():
-                pass
+        pldistmetric = wantswimmer['pldistmetric']
+        sex = wantswimmer['sex']
+        vo2maxperkgperminute = wantswimmer['vo2maxperkgperminute']
+        bodyweightkg = wantswimmer['bodyweightkg']
+        timeinseconds1 = wantswimmer['timeinseconds1']
+        timeinseconds2 = wantswimmer['timeinseconds2']
+        threshold1 = wantswimmer['threshold1']
+        threshold2 = wantswimmer['threshold2']
+
+        def make_swimmer(editbool = False, whichval = ''):
+            if whichval == "name" or editbool == False:
+                swimmername = inputo("Name")
+            if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                return
+            if whichval == "metric" or editbool == False:
+                pldistmetric = filter_input("Pool distance metric", ["lcm", "scy", "scm"]).upper()
+            if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                return
+            if whichval == "sex" or editbool == False:
+                sex = filter_input("Sex", ["male", "female"]).upper()
+            if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                return
+            if whichval == "vo2max" or editbool == False:
+                vo2maxperkgperminute = filter_input("VO2 max")
+            if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                return
+            if whichval == "weight" or editbool == False:
+                bodyweightkg = filter_input("Weight")
+            if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                return
+            if whichval == "units" or editbool == False:
+                kgorlbs = filter_input("kg, or lbs", ["kilograms", "kg", "pounds", "lbs", "kilos"])
+                if kgorlbs == "pounds" or "lbs":
+                    bodyweightkg = float(bodyweightkg)*0.45359237
+            if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                return
+
+            
+            if pldistmetric == "scy":
+                dists = [500, 1000]
+            if pldistmetric == "lcm" or pldistmetric == "scm":
+                dists = [400, 800]
+
+
+            if whichval == "times" or editbool == False:
+                whichtime = filter_input("What time?", ["50time", "100time", "200time", "400time", "500time", "800time", "1000time", "1500time", "2000time", "5000time"])
+                if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                    return
+                if whichtime == "50time":
+                    fiftytime = filter_input("50 time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+                if whichtime == "100time":
+                    onehundredtime = filter_input("100 time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+                if whichtime == "200time":
+                    twohundredtime = filter_input("200 time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+                if whichtime == "400time" or whichtime == "500time":
+                    fivehundredtime = filter_input(f"{dists[0]} time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
 
 
 
-            SCOMMANDS = {
-                    "edit_name": edit_name,
-                    "edit_metric": edit_pldistmetric,
-                    "edit_sex": edit_sex,
-                    "edit_vo2max": edit_vo2max,
-                    "edit_weight": edit_weight,
-                    "edit_times": edit_times,
-                }
+                if whichtime == "800time" or whichtime == "1000time":
+                    onethousandtime = filter_input(f"{dists[1]} time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+                if whichtime == "1500time":
+                    fifteenhundredtime = filter_input("1500 time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+                if whichtime == "2000time":
+                    twothousandtime = filter_input("2000 time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+                if whichtime == "5000time":
+                    fivethousandtime = filter_input("5000 time: ")
+                    if not lil_inp_loop(swimmername, MCOMMANDS, TCOMMANDS):
+                                        return
+    
+                threshold2 = fiftytime/(fivehundredtime/10)
+                threshold1 = fiftytime/(onethousandtime/20)
+    
+                timeinseconds1 = [fiftytime, onehundredtime, twohundredtime, fivehundredtime]
+                timeinseconds2 = [onethousandtime, fifteenhundredtime, twothousandtime, fivethousandtime]
+            
+            s = {swimmername: {
+                        pldistmetric: pldistmetric,
+                        sex: sex,
+                        vo2maxperkgperminute: vo2maxperkgperminute,
+                        bodyweightkg: bodyweightkg,
+                        timeinseconds1: timeinseconds1,
+                        timeinseconds2: timeinseconds2,
+                        threshold1: threshold1,
+                        threshold2: threshold2
+                    }}
+            wantteam += s
+            with open(f"{wantteam}.json", 'w') as f:
+                json.dump(wantteam, f, indent=4, sort_keys=True)
+        def edit_swimmer():
+            whichswimmer = filter_input("Enter name of swimmer you want to edit: ", [wantswimmmer])
+            if not lil_inp_loop(whichswimmer, MCOMMANDS, TCOMMANDS):
+                return
+            
+            wantval = filter_input("> ", [wantswimmer])
+            if not lil_inp_loop(wantval, MCOMMANDS, TCOMMANDS):
+                return
+            make_swimmer(True, wantval)
+
+
+        SVCOMMANDS = {
+            "make_s": make_swimmer,
+            "edit_s": edit_swimmer
+
+                    }
+
     def make_teams():
         team = inputo("Enter team name: ")
 
@@ -185,7 +284,6 @@ def see_teams():
 
     TCOMMANDS = {
         "see_sw": see_swimmersvals,
-        "make_sw": make_swimmer,
         "make_t": make_teams
         
     }
